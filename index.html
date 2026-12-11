@@ -1,0 +1,1004 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoSync | Smart Energy Monitor</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #081510;
+            color: #e8f5ed;
+            padding: 28px;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(120deg, #102d21, #153e2c);
+            color: white;
+            padding: 30px;
+            border: 1px solid #24543c;
+            border-radius: 18px;
+            margin-bottom: 26px;
+            box-shadow: 0 8px 30px #00000035;
+        }
+
+        header h1 {
+            font-size: 32px;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            margin-top: 10px;
+            color: #a9cbb7;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .status {
+            display: inline-block;
+            margin-top: 18px;
+            background: #173d2b;
+            color: #58e69b;
+            padding: 8px 14px;
+            border: 1px solid #286747;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+
+        .card, .panel {
+            background: #102019;
+            padding: 24px;
+            border: 1px solid #203b2c;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px #00000025;
+        }
+
+        .card {
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: #35c77c;
+        }
+
+        .card p {
+            color: #9ab5a4;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .card h2 {
+            margin-top: 14px;
+            font-size: 29px;
+            color: #4be391;
+        }
+
+        .panel {
+            margin-bottom: 22px;
+        }
+
+        h3 {
+            margin-bottom: 18px;
+            color: #e9f8ee;
+            font-size: 19px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .panel table {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 16px 12px;
+            border-bottom: 1px solid #263d30;
+            font-size: 13px;
+        }
+
+        th {
+            color: #83a895;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: #14291e;
+        }
+
+        td {
+            color: #d5e8dc;
+        }
+
+        tbody tr:hover {
+            background: #172e21;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .alert {
+            background: #182b20;
+            color: #c8e5d1;
+            padding: 20px;
+            border: 1px solid #31563d;
+            border-left: 4px solid #42d987;
+            border-radius: 12px;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        button {
+            background: #20a963;
+            color: #06170e;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 9px;
+            cursor: pointer;
+            margin-top: 16px;
+            margin-right: 8px;
+            font-weight: bold;
+            font-size: 13px;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        button:hover {
+            background: #4be391;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #voiceStatus, #transcript, #voiceAnswer {
+            margin-top: 12px;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+            color: #c8ded0;
+        }
+
+        #voiceStatus {
+            color: #55df94;
+        }
+
+        #transcript {
+            background: #0a1911;
+            border: 1px solid #263e30;
+            padding: 13px;
+            border-radius: 9px;
+        }
+
+        #voiceAnswer {
+            background: #14291e;
+            border: 1px solid #31563d;
+            padding: 15px;
+            border-radius: 9px;
+        }
+
+        #voicePlayer {
+            display: block;
+            margin-top: 18px;
+            max-width: 100%;
+            width: 100%;
+            height: 42px;
+            border-radius: 8px;
+        }
+
+        #report {
+            margin-top: 14px;
+            line-height: 1.8;
+            color: #c8e5d1;
+            background: #14291e;
+            border: 1px solid #31563d;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+
+        footer {
+            color: #789486;
+            font-size: 12px;
+            margin-top: 24px;
+            line-height: 1.8;
+            text-align: center;
+            padding: 16px;
+        }
+
+        strong {
+            color: #65e9a2;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 13px;
+            }
+
+            header {
+                padding: 22px;
+            }
+
+            header h1 {
+                font-size: 26px;
+            }
+
+            .card, .panel {
+                padding: 18px;
+            }
+
+            .card h2 {
+                font-size: 25px;
+            }
+
+            .panel {
+                overflow-x: auto;
+            }
+
+            th, td {
+                white-space: nowrap;
+            }
+
+            button {
+                width: 100%;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>⚡ EcoSync</h1>
+        <p>Context-Aware Energy Efficiency for Smart Manufacturing</p>
+        <span class="status">● DEMO DASHBOARD</span>
+    </header>
+
+    <section class="cards">
+
+        <div class="card">
+            <p>Total Energy Usage</p>
+            <h2>128.5 kWh</h2>
+        </div>
+
+        <div class="card">
+            <p>Production Output</p>
+            <h2>180 units</h2>
+        </div>
+
+        <div class="card">
+            <p>Machine Utilization</p>
+            <h2>78%</h2>
+        </div>
+
+        <div class="card">
+            <p>Machines Requiring Review</p>
+            <h2>2</h2>
+        </div>
+
+    </section>
+
+    <section class="panel">
+
+        <h3>📊 Machine Energy Overview</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Machine</th>
+                    <th>Status</th>
+                    <th>Energy</th>
+                    <th>Output</th>
+                    <th>Review</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Machine 01</td>
+                    <td>Running</td>
+                    <td>42.5 kWh</td>
+                    <td>100 units</td>
+                    <td>Normal</td>
+                </tr>
+
+                <tr>
+                    <td>Machine 02</td>
+                    <td>Idle</td>
+                    <td>18.0 kWh</td>
+                    <td>0 units</td>
+                    <td>Check idle usage</td>
+                </tr>
+
+                <tr>
+                    <td>Machine 03</td>
+                    <td>Running</td>
+                    <td>68.0 kWh</td>
+                    <td>80 units</td>
+                    <td>21.4% above demo baseline</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <p style="margin-top:16px; color:#9ab5a4; font-size:13px; line-height:1.8;">
+            Machine 03 demo baseline: 0.70 kWh/unit.
+            Actual usage: 0.85 kWh/unit.
+        </p>
+
+    </section>
+
+    <section class="panel">
+
+        <h3>🎙️ EcoSync Voice Assistant</h3>
+
+        <p style="color:#9ab5a4; font-size:14px; line-height:1.7;">
+            Ask about machine energy usage and production status.
+        </p>
+
+        <button id="speakButton" onclick="startListening()">
+            🎙️ Speak
+        </button>
+
+        <p id="voiceStatus" aria-live="polite">
+            Click Speak and ask a question.
+        </p>
+
+        <p style="margin-top:18px;"><strong>You said:</strong></p>
+        <p id="transcript">Nothing recorded yet.</p>
+
+        <p style="margin-top:18px;"><strong>EcoSync response:</strong></p>
+        <p id="voiceAnswer">Your answer will appear here.</p>
+
+        <button onclick="showReport()">📄 View Energy Report</button>
+
+        <p id="report" aria-live="polite"></p>
+
+        <audio id="voicePlayer" controls></audio>
+
+    </section>
+
+    <section class="panel">
+
+        <h3>💡 Energy Insight</h3>
+
+        <div class="alert">
+            <strong>Machine 02 — Idle Energy Consumption</strong><br>
+            Machine 02 is idle but still shows energy consumption.
+            Check its operating schedule before deciding whether
+            energy is being wasted.
+
+            <br><br>
+
+            <strong>Machine 03 — Energy Per Unit</strong><br>
+            Machine 03 consumes 0.85 kWh per unit compared with
+            the illustrative demo baseline of 0.70 kWh per unit.
+            This is approximately 21.4% above the demo baseline.
+            Review its operating conditions before making a decision.
+        </div>
+
+    </section>
+
+    <footer>
+        Prototype preview — displayed machine readings and the
+        Machine 03 baseline are illustrative demo values,
+        not live factory measurements or verified industrial benchmarks.
+        <br>
+        EcoSync | Smart Manufacturing Energy Monitoring
+    </footer>
+
+    <script>
+
+        const API_BASE = "http://127.0.0.1:5000";
+
+        const MACHINE_03_BASELINE = 0.70;
+
+        let currentStream = null;
+        let audioContext = null;
+        let audioSource = null;
+        let audioProcessor = null;
+        let recordedChunks = [];
+
+        const speakButton = document.getElementById("speakButton");
+        const voiceStatus = document.getElementById("voiceStatus");
+        const transcript = document.getElementById("transcript");
+        const voiceAnswer = document.getElementById("voiceAnswer");
+        const voicePlayer = document.getElementById("voicePlayer");
+
+        function showReport() {
+
+            document.getElementById("report").textContent =
+                "Demo report: Machine 01 uses 42.5 kWh and produces 100 units. " +
+                "Its energy consumption per unit is 0.425 kWh. " +
+                "Machine 02 is idle and uses 18 kWh with zero production. " +
+                "Machine 03 uses 68 kWh and produces 80 units. " +
+                "Its energy consumption is 0.85 kWh per unit, compared with " +
+                "the illustrative demo baseline of 0.70 kWh per unit. " +
+                "This is 21.4% above the demo baseline. " +
+                "Review Machine 02 idle consumption and Machine 03 operating conditions. " +
+                "All readings and the baseline are illustrative demo values.";
+        }
+
+        function createWav(samples, sampleRate) {
+
+            const buffer = new ArrayBuffer(44 + samples.length * 2);
+            const view = new DataView(buffer);
+
+            function writeString(offset, value) {
+
+                for (let i = 0; i < value.length; i++) {
+                    view.setUint8(offset + i, value.charCodeAt(i));
+                }
+
+            }
+
+            writeString(0, "RIFF");
+            view.setUint32(4, 36 + samples.length * 2, true);
+            writeString(8, "WAVE");
+            writeString(12, "fmt ");
+
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+
+            writeString(36, "data");
+            view.setUint32(40, samples.length * 2, true);
+
+            let offset = 44;
+
+            for (let i = 0; i < samples.length; i++) {
+
+                const sample = Math.max(-1, Math.min(1, samples[i]));
+
+                const pcmValue = sample < 0
+                    ? sample * 32768
+                    : sample * 32767;
+
+                view.setInt16(offset, pcmValue, true);
+
+                offset += 2;
+
+            }
+
+            return new Blob([buffer], {
+                type: "audio/wav"
+            });
+
+        }
+
+        async function startListening() {
+
+            try {
+
+                if (
+                    !navigator.mediaDevices ||
+                    !navigator.mediaDevices.getUserMedia ||
+                    !window.AudioContext
+                ) {
+
+                    throw new Error(
+                        "Microphone recording is not supported. Open this page in Chrome or Edge."
+                    );
+
+                }
+
+                speakButton.disabled = true;
+
+                voiceStatus.textContent =
+                    "Requesting microphone permission...";
+
+                currentStream = await navigator.mediaDevices.getUserMedia({
+                    audio: {
+                        channelCount: 1,
+                        echoCancellation: true,
+                        noiseSuppression: true
+                    }
+                });
+
+                recordedChunks = [];
+
+                audioContext = new AudioContext();
+
+                await audioContext.resume();
+
+                audioSource =
+                    audioContext.createMediaStreamSource(currentStream);
+
+                audioProcessor =
+                    audioContext.createScriptProcessor(4096, 1, 1);
+
+                audioProcessor.onaudioprocess = function(event) {
+
+                    const input =
+                        event.inputBuffer.getChannelData(0);
+
+                    recordedChunks.push(new Float32Array(input));
+
+                };
+
+                const silentGain = audioContext.createGain();
+
+                silentGain.gain.value = 0;
+
+                audioSource.connect(audioProcessor);
+                audioProcessor.connect(silentGain);
+                silentGain.connect(audioContext.destination);
+
+                voiceStatus.textContent =
+                    "Listening... Speak your question, then click Stop.";
+
+                speakButton.textContent = "⏹ Stop Recording";
+                speakButton.disabled = false;
+                speakButton.onclick = stopListening;
+
+            } catch (error) {
+
+                voiceStatus.textContent =
+                    "Microphone error: " + error.message;
+
+                if (currentStream) {
+                    currentStream.getTracks().forEach(track => track.stop());
+                    currentStream = null;
+                }
+
+                if (audioContext && audioContext.state !== "closed") {
+                    await audioContext.close();
+                }
+
+                audioContext = null;
+                audioSource = null;
+                audioProcessor = null;
+                recordedChunks = [];
+
+                resetButton();
+
+            }
+
+        }
+
+        async function stopListening() {
+
+            if (!audioContext || !audioProcessor) {
+                return;
+            }
+
+            speakButton.disabled = true;
+            speakButton.textContent = "Processing...";
+
+            voiceStatus.textContent =
+                "Converting recorded audio to WAV...";
+
+            try {
+
+                audioProcessor.disconnect();
+                audioSource.disconnect();
+
+                const totalLength = recordedChunks.reduce(
+                    (total, chunk) => total + chunk.length,
+                    0
+                );
+
+                if (totalLength === 0) {
+
+                    throw new Error(
+                        "No audio was recorded. Please speak for a moment and try again."
+                    );
+
+                }
+
+                const samples = new Float32Array(totalLength);
+
+                let offset = 0;
+
+                for (const chunk of recordedChunks) {
+
+                    samples.set(chunk, offset);
+
+                    offset += chunk.length;
+
+                }
+
+                const wavBlob = createWav(
+                    samples,
+                    audioContext.sampleRate
+                );
+
+                if (currentStream) {
+
+                    currentStream.getTracks().forEach(track => track.stop());
+
+                }
+
+                await audioContext.close();
+
+                currentStream = null;
+                audioContext = null;
+                audioSource = null;
+                audioProcessor = null;
+                recordedChunks = [];
+
+                await sendAudioToBackend(wavBlob);
+
+            } catch (error) {
+
+                voiceStatus.textContent =
+                    "Audio processing error: " + error.message;
+
+                if (currentStream) {
+                    currentStream.getTracks().forEach(track => track.stop());
+                }
+
+                if (audioContext && audioContext.state !== "closed") {
+                    await audioContext.close();
+                }
+
+                currentStream = null;
+                audioContext = null;
+                audioSource = null;
+                audioProcessor = null;
+                recordedChunks = [];
+
+                resetButton();
+
+            }
+
+        }
+
+        async function sendAudioToBackend(audioBlob) {
+
+            try {
+
+                const formData = new FormData();
+
+                formData.append(
+                    "audio_file",
+                    audioBlob,
+                    "recording.wav"
+                );
+
+                formData.append("language_code", "en-IN");
+
+                voiceStatus.textContent =
+                    "Converting speech to text...";
+
+                const sttResponse = await fetch(
+                    API_BASE + "/api/stt",
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+                const sttData = await sttResponse.json();
+
+                if (!sttResponse.ok) {
+
+                    throw new Error(
+                        JSON.stringify(sttData)
+                    );
+
+                }
+
+                const recognizedText = extractTranscript(sttData);
+
+                if (!recognizedText) {
+
+                    throw new Error(
+                        "No speech was recognized. Please try again."
+                    );
+
+                }
+
+                transcript.textContent = recognizedText;
+
+                voiceStatus.textContent =
+                    "Preparing your energy report...";
+
+                const answer = createEnergyAnswer(recognizedText);
+
+                voiceAnswer.textContent = answer;
+
+                voiceStatus.textContent =
+                    "Generating voice response...";
+
+                const ttsResponse = await fetch(
+                    API_BASE + "/api/tts",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            text: answer
+                        })
+                    }
+                );
+
+                if (!ttsResponse.ok) {
+
+                    let errorMessage = "Voice generation failed.";
+
+                    try {
+
+                        const errorData = await ttsResponse.json();
+
+                        errorMessage = JSON.stringify(errorData);
+
+                    } catch (_) {}
+
+                    throw new Error(errorMessage);
+
+                }
+
+                const audioResponse = await ttsResponse.blob();
+
+                if (!audioResponse.size) {
+
+                    throw new Error("Empty audio response received.");
+
+                }
+
+                const audioUrl = URL.createObjectURL(audioResponse);
+
+                if (voicePlayer.dataset.audioUrl) {
+
+                    URL.revokeObjectURL(
+                        voicePlayer.dataset.audioUrl
+                    );
+
+                }
+
+                voicePlayer.dataset.audioUrl = audioUrl;
+                voicePlayer.src = audioUrl;
+
+                try {
+
+                    await voicePlayer.play();
+
+                    voiceStatus.textContent =
+                        "Done! EcoSync answered your question.";
+
+                } catch (_) {
+
+                    voiceStatus.textContent =
+                        "Answer ready. Press Play to hear EcoSync's voice response.";
+
+                }
+
+            } catch (error) {
+
+                console.error("VOICE ERROR:", error);
+
+                voiceStatus.textContent =
+                    "Error: " + error.message;
+
+            } finally {
+
+                resetButton();
+
+            }
+
+        }
+
+        function resetButton() {
+
+            speakButton.disabled = false;
+            speakButton.textContent = "🎙️ Speak";
+            speakButton.onclick = startListening;
+
+        }
+
+        function extractTranscript(data) {
+
+            if (typeof data === "string") {
+                return data.trim();
+            }
+
+            if (!data || typeof data !== "object") {
+                return "";
+            }
+
+            const possibleKeys = [
+                "text",
+                "transcript",
+                "transcription",
+                "recognized_text",
+                "result"
+            ];
+
+            for (const key of possibleKeys) {
+
+                if (
+                    typeof data[key] === "string" &&
+                    data[key].trim()
+                ) {
+
+                    return data[key].trim();
+
+                }
+
+            }
+
+            if (data.data && typeof data.data === "object") {
+                return extractTranscript(data.data);
+            }
+
+            return "";
+
+        }
+
+        function createEnergyAnswer(question) {
+
+            const q = question.toLowerCase()
+                .replace(/[.,!?]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+
+            const machine03Usage = 68 / 80;
+            const difference = machine03Usage - MACHINE_03_BASELINE;
+            const percentageAbove =
+                (difference / MACHINE_03_BASELINE) * 100;
+
+            const asksAllMachines =
+                q.includes("all three") ||
+                q.includes("three machines") ||
+                q.includes("all machines") ||
+                q.includes("three nations") ||
+                q.includes("all three nations") ||
+                q.includes("machine one two three") ||
+                q.includes("machine 1 2 3") ||
+                q.includes("all machine") ||
+                q.includes("each machine") ||
+                q.includes("every machine");
+
+            if (asksAllMachines) {
+
+                return "Here is the energy usage and production status of all three machines. " +
+
+                    "Machine 01 is running. It consumes 42.5 kilowatt hours " +
+                    "and produces 100 units. Its energy consumption per unit " +
+                    "is 0.425 kilowatt hours. " +
+
+                    "Machine 02 is idle. It consumes 18 kilowatt hours " +
+                    "and produces zero units. Its idle energy consumption " +
+                    "should be checked against its expected standby usage. " +
+
+                    "Machine 03 is running. It consumes 68 kilowatt hours " +
+                    "and produces 80 units. Its energy consumption per unit " +
+                    "is 0.85 kilowatt hours. Its illustrative demo baseline " +
+                    "is 0.70 kilowatt hours per unit, so it is approximately " +
+                    "21.4 percent above the demo baseline. " +
+
+                    "The total energy consumption of these three machines " +
+                    "is 128.5 kilowatt hours, and their combined production " +
+                    "output is 180 units. All values are illustrative demo data.";
+
+            }
+
+            if (
+                q.includes("machine 01") ||
+                q.includes("machine one") ||
+                q.includes("machine 1") ||
+                q.includes("first machine")
+            ) {
+
+                return "Machine 01 is running. It consumes 42.5 kilowatt hours " +
+                    "and produces 100 units. Its energy consumption per unit " +
+                    "is 0.425 kilowatt hours. This is illustrative demo data.";
+
+            }
+
+            if (
+                q.includes("machine 02") ||
+                q.includes("machine two") ||
+                q.includes("machine 2") ||
+                q.includes("second machine") ||
+                q.includes("idle")
+            ) {
+
+                return "Machine 02 is currently marked as idle. It consumes " +
+                    "18 kilowatt hours of energy and produces zero units. " +
+                    "Check its idle duration and expected standby power " +
+                    "before deciding whether the energy usage is abnormal. " +
+                    "This is illustrative demo data.";
+
+            }
+
+            if (
+                q.includes("machine 03") ||
+                q.includes("machine three") ||
+                q.includes("machine 3") ||
+                q.includes("third machine") ||
+                q.includes("baseline")
+            ) {
+
+                return "Machine 03 is running. It consumes 68 kilowatt hours " +
+                    "and produces 80 units. Its energy consumption is " +
+                    "0.85 kilowatt hours per unit. The illustrative demo " +
+                    "baseline is 0.70 kilowatt hours per unit. This is " +
+                    difference.toFixed(2) + " kilowatt hours per unit, or " +
+                    percentageAbove.toFixed(1) +
+                    " percent above the demo baseline. Review operating " +
+                    "conditions before deciding whether action is needed. " +
+                    "This baseline is an illustrative demo assumption, " +
+                    "not a verified factory benchmark.";
+
+            }
+
+            if (
+                q.includes("utilization") ||
+                q.includes("utilisation")
+            ) {
+
+                return "The demo dashboard shows machine utilization " +
+                    "of 78 percent. Compare actual operating time with " +
+                    "available time to understand machine utilization.";
+
+            }
+
+            if (
+                q.includes("total") ||
+                q.includes("overall") ||
+                q.includes("how much energy") ||
+                q.includes("energy usage") ||
+                q.includes("production output")
+            ) {
+
+                return "The three machines together consume 128.5 " +
+                    "kilowatt hours and produce 180 units according to " +
+                    "the machine-wise demo data. These are illustrative " +
+                    "values, not live factory measurements.";
+
+            }
+
+            if (
+                q.includes("hello") ||
+                q.includes("hi") ||
+                q.includes("hey")
+            ) {
+
+                return "Hello! I am EcoSync, your smart manufacturing " +
+                    "energy assistant. You can ask me about Machine 01, " +
+                    "Machine 02, Machine 03, or all three machines.";
+
+            }
+
+            return "I heard you say: " + question +
+                ". You can ask me about Machine 01, Machine 02, " +
+                "Machine 03, all three machines, total energy usage, " +
+                "production output, or machine utilization.";
+
+        }
+
+    </script>
+
+</body>
+</html>
